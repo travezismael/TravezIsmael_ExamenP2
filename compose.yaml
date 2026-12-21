@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_DATABASE: vuelos_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos_local:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/registro.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$$MYSQL_USER" vuelos_db -e "SELECT id FROM vuelos LIMIT 1"']
+      interval: 4s
+      timeout: 5s
+      retries: 35
+  web:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${PUERTO_WEB:-3000}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_NAME: vuelos_db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/estadisticas').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 4s
+      timeout: 5s
+      retries: 15
+volumes:
+  datos_local:
+

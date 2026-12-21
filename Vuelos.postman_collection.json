@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Registro de vuelos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar vuelos",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/vuelos"
+      }
+    },
+    {
+      "name": "2. Buscar vuelos de Quito a Lima",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/vuelos?origen=UIO&destino=LIM"
+      }
+    },
+    {
+      "name": "3. Consultar estadísticas",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/estadisticas"
+      }
+    },
+    {
+      "name": "4. Registrar vuelo de prueba",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/vuelos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"AV9001\",\n  \"aerolinea\": \"Avianca\",\n  \"origen\": \"UIO\",\n  \"destino\": \"BOG\",\n  \"fecha_salida\": \"2027-01-13T08:00\",\n  \"fecha_llegada\": \"2027-01-13T09:40\",\n  \"estado\": \"programado\",\n  \"capacidad\": 170,\n  \"precio_base\": 152.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('idPrueba')"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('idPrueba', String(pm.response.json().id))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Consultar el vuelo creado",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/vuelos/{{idPrueba}}"
+      }
+    },
+    {
+      "name": "6. Cambiar a en vuelo",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/vuelos/{{idPrueba}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"numero_vuelo\": \"AV9001\",\n  \"aerolinea\": \"Avianca\",\n  \"origen\": \"UIO\",\n  \"destino\": \"BOG\",\n  \"fecha_salida\": \"2027-01-13T08:00\",\n  \"fecha_llegada\": \"2027-01-13T09:40\",\n  \"estado\": \"en_vuelo\",\n  \"capacidad\": 170,\n  \"precio_base\": 152.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Eliminar el vuelo de prueba",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/vuelos/{{idPrueba}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.collectionVariables.unset('idPrueba')"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
